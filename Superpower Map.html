@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Superpower Map</title>
+<meta name="claude:search" content="A strengths map you build from a quick self check and your friends' answers. It sorts abilities into confirmed, blindspot, quiet and shrugged-off zones, like a Johari window.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Figtree:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#f7f3ea;--card:#fffdf8;--ink:#221d2b;--soft:#6c6576;--line:#e3dccd;--accent:#5b3fd1;--on:#fff;
+  --people:#d6336c;--think:#2563c9;--make:#8b3fd1;--drive:#c2560c;
+  --z1:#1f8a5b;--z2:#c2460f;--z3:#2b6cb0;--z4:#8a6d00;--bad:#d9480f;--mid:#b58900;--good:#1f8a5b}
+@media (prefers-color-scheme:dark){:root{--bg:#15121c;--card:#1f1b29;--ink:#f1edf7;--soft:#a49cb3;--line:#332d40;--accent:#a48bff;--on:#17121f;
+  --people:#ff7aa8;--think:#79a8ff;--make:#c795ff;--drive:#ff9e57;--z1:#57cd97;--z2:#ff8f5c;--z3:#79b4f2;--z4:#e0bd48;--bad:#ff8a57;--mid:#e6c04a;--good:#57cd97}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:20px 14px 60px}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.15;margin:0;text-align:center}
+h1{font-size:28px}h2{font-size:20px;margin:26px 0 12px}
+p{margin:8px 0}.soft{color:var(--soft)}.small{font-size:14px}.center{text-align:center}
+button{font:inherit;font-weight:700;cursor:pointer;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:10px 16px;transition:transform .15s,border-color .15s}
+button:hover{transform:translateY(-2px);border-color:var(--c,var(--accent))}
+button:active{transform:scale(.95)}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--on)}
+button.big{font-size:18px;padding:14px 28px;border-radius:99px}
+button.link{border:0;background:none;padding:6px;color:var(--soft);font-weight:500}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button:disabled{opacity:.3;cursor:default;transform:none}
+input,textarea{font:inherit;width:100%;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:11px 13px}
+textarea{min-height:72px;resize:vertical}
+label{display:block;font-weight:700;margin:16px 0 6px}
+svg{display:block;flex:none}
+
+/* stepper */
+nav{display:flex;margin:14px 0 22px}
+nav button{flex:1;position:relative;border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--soft);font-size:13px}
+nav button+button::before{content:"";position:absolute;top:25px;right:calc(50% + 32px);width:calc(100% - 64px);border-top:3px dotted var(--line)}
+nav .dot{width:52px;height:52px;border-radius:50%;border:2px solid var(--line);background:var(--card);display:grid;place-items:center;position:relative}
+nav button[aria-current="true"]{color:var(--ink)}
+nav button[aria-current="true"] .dot{border-color:var(--ink);background:var(--ink);color:var(--bg);transform:scale(1.1)}
+nav .badge{position:absolute;top:-4px;right:-6px;background:var(--ink);color:var(--bg);border-radius:99px;font-size:12px;min-width:20px;padding:0 5px}
+
+/* question */
+.types{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.type{color:var(--soft);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:700}
+.type.on{color:var(--c)}
+.type i{display:block;width:100%;height:6px;border-radius:9px;background:var(--line);overflow:hidden}
+.type b{display:block;height:100%;background:var(--c)}
+.ask{background:var(--card);border:2px solid var(--c);border-radius:28px;padding:22px 14px 18px;text-align:center}
+.tag{display:inline-flex;align-items:center;gap:6px;color:var(--c);font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+.hero{width:160px;height:160px;margin:14px auto;border-radius:50%;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent);animation:pop .35s ease-out}
+.ask h3{font-size:25px;margin-bottom:20px}
+.answers{display:grid;gap:10px;grid-template-columns:repeat(3,1fr)}
+.answers button{--c:var(--ink);display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 6px;border-radius:22px}
+.answers strong{font-size:17px;line-height:1.2}
+.answers small{font-weight:500;color:var(--soft);line-height:1.25}
+.answers.two{grid-template-columns:1fr 1fr}
+.people{display:flex;gap:3px;justify-content:center;margin:6px 0;color:var(--line)}
+.people .lit{color:var(--ink)}
+.people .lit.star{transform:scale(1.35) translateY(-2px);margin:0 4px}
+
+/* tiles */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
+.tiles button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px;font-size:13px;font-weight:500;line-height:1.2}
+.tiles .art{color:var(--soft)}
+.tiles button[aria-pressed="true"] .art{color:var(--c)}
+.tiles button[aria-pressed="true"]{background:color-mix(in srgb,var(--c) 22%,var(--card));border-color:var(--c);font-weight:700;transform:rotate(-2deg) scale(1.04)}
+.group{display:flex;align-items:center;gap:6px;color:var(--c);font-weight:700;margin:16px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}
+
+/* friends */
+.slots{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:6px 0 18px}
+.slot{width:64px;text-align:center;font-size:12px;overflow-wrap:anywhere}
+.slot div{width:58px;height:58px;margin:0 auto 4px;border-radius:50%;border:2px dashed var(--line);display:grid;place-items:center;font:600 24px Fraunces,serif;color:var(--soft)}
+.slot.full div{border:0;background:var(--accent);color:var(--on);animation:pop .35s ease-out}
+details.peek summary{cursor:pointer;color:var(--soft);font-size:14px;text-align:center}
+
+/* map */
+.grid{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+@media (max-width:520px){.grid{grid-template-columns:1fr}}
+.zone{background:color-mix(in srgb,var(--c) 9%,var(--card));border:2px solid var(--c);border-radius:24px;padding:14px;text-align:center}
+.zone h3{color:var(--c);font-size:19px}
+.zone .icon{display:flex;justify-content:center;color:var(--c);margin-bottom:4px}
+.who{display:flex;justify-content:center;gap:6px;margin:8px 0;font-size:12px;font-weight:700}
+.who span{border-radius:99px;padding:2px 10px;background:var(--c);color:var(--card)}
+.who span.no{background:none;color:var(--soft);border:1.5px dashed var(--soft)}
+.pills{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.pills details{background:var(--card);border:1.5px solid var(--c);border-radius:20px;padding:6px 12px;text-align:left;overflow-wrap:anywhere}
+.pills details[open]{width:100%}
+.pills summary .art{display:inline-block;vertical-align:-4px;margin-right:6px;color:var(--c)}
+.pills summary{cursor:pointer;list-style:none;font-weight:700;font-size:14px}
+.pills summary::-webkit-details-marker{display:none}
+.pills summary b{color:var(--c);font-size:12px;letter-spacing:-2px;margin-left:4px}
+blockquote{margin:8px 0;padding-left:10px;border-left:3px solid var(--c,var(--accent));overflow-wrap:anywhere}
+.art{fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.art .f{fill:currentColor;fill-opacity:.2}
+.art .s{fill:currentColor}
+@keyframes pop{from{transform:scale(.5);opacity:0}70%{transform:scale(1.08)}to{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const TYPES = {
+  people:['People','M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z'],
+  think:['Mind','M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z'],
+  make:['Create','M4 20l4-1L19 8a2.1 2.1 0 0 0-3-3L5 16zM14 7l3 3'],
+  drive:['Action','M13 2L4 14h7l-1 8 9-12h-7z']
+};
+const ABILITIES = [
+ ['read','Reading the mood in a room','people'],['listen','Listening so people open up','people'],
+ ['connect','Introducing the right people to each other','people'],['strangers','Talking to strangers','people'],
+ ['host','Making people feel welcome','people'],['remember','Remembering what matters to people','people'],
+ ['conflict','Smoothing over conflict','people'],
+ ['explain','Explaining complicated things simply','think'],['pattern','Spotting patterns others miss','think'],
+ ['simplify','Cutting a mess down to what matters','think'],['decide','Deciding with incomplete information','think'],
+ ['learn','Picking up new things fast','think'],['future','Seeing where something is heading','think'],
+ ['detail','Catching small mistakes','think'],
+ ['start','Starting from a blank page','make'],['ideas','Coming up with lots of ideas','make'],
+ ['taste','Knowing what looks or feels right','make'],['story','Telling a story people remember','make'],
+ ['write','Finding the right words in writing','make'],['ask','Asking the question nobody thought of','make'],
+ ['fix','Figuring out how to fix things','make'],
+ ['finish','Finishing what got started','drive'],['calm','Staying calm when things go wrong','drive'],
+ ['organize','Turning chaos into a plan','drive'],['honest','Saying the hard thing kindly','drive'],
+ ['hype','Making people believe they can','drive'],['persuade','Getting people on board','drive'],
+ ['ship','Trying things before feeling ready','drive']
+];
+const NAMES = Object.fromEntries(ABILITIES.map(a => [a[0], a[1]]));
+/* drawings: fixed strings written here, never user text */
+const ART = {
+"read": "<rect x=\"26\" y=\"8\" width=\"12\" height=\"36\" rx=\"6\" class=\"f\"/><circle cx=\"32\" cy=\"48\" r=\"10\" class=\"s\"/><path d=\"M32 48V22M42 16h6M42 26h6\"/>",
+"listen": "<path d=\"M20 26a14 14 0 0 1 28 0c0 10-10 12-10 20a8 8 0 0 1-15 3\" class=\"f\"/><path d=\"M27 27a7 7 0 0 1 14 0c0 5-6 6-6 11\"/><path d=\"M8 20c-3 4-3 10 0 14M13 23c-1 2-1 6 0 8\"/>",
+"connect": "<path d=\"M18 44L32 18l14 26z\"/><circle cx=\"32\" cy=\"16\" r=\"8\" class=\"s\"/><circle cx=\"17\" cy=\"46\" r=\"8\" class=\"f\"/><circle cx=\"47\" cy=\"46\" r=\"8\" class=\"f\"/>",
+"strangers": "<circle cx=\"18\" cy=\"22\" r=\"6\" class=\"f\"/><path d=\"M8 46c0-8 4-13 10-13s10 5 10 13z\" class=\"f\"/><circle cx=\"46\" cy=\"22\" r=\"6\" class=\"s\"/><path d=\"M36 46c0-8 4-13 10-13s10 5 10 13z\" class=\"s\"/><path d=\"M26 8h12v8h-7l-4 4v-4h-1z\"/>",
+"host": "<path d=\"M10 30L32 12l22 18v24H10z\" class=\"f\"/><rect x=\"26\" y=\"36\" width=\"12\" height=\"18\" rx=\"2\" class=\"s\"/><path d=\"M6 32L32 10l26 22\"/>",
+"remember": "<rect x=\"12\" y=\"26\" width=\"40\" height=\"28\" rx=\"3\" class=\"f\"/><rect x=\"9\" y=\"18\" width=\"46\" height=\"10\" rx=\"3\"/><path d=\"M32 18v36\"/><path d=\"M32 18c-8 0-14-3-12-8s10 0 12 8c2-8 10-13 12-8s-4 8-12 8\" class=\"s\"/>",
+"conflict": "<path d=\"M6 40c8-12 16-12 26 0\"/><path d=\"M32 40c8 12 18 8 26-4\"/><circle cx=\"14\" cy=\"20\" r=\"8\" class=\"f\"/><circle cx=\"50\" cy=\"20\" r=\"8\" class=\"f\"/><path d=\"M24 20h16\"/>",
+"explain": "<path d=\"M8 14c8-6 14 14 6 16s2 16 12 10-8-22 2-24\"/><path d=\"M34 32h14M42 26l7 6-7 6\"/><circle cx=\"54\" cy=\"32\" r=\"6\" class=\"s\"/>",
+"pattern": "<circle cx=\"14\" cy=\"14\" r=\"5\" class=\"s\"/><circle cx=\"14\" cy=\"32\" r=\"5\" class=\"f\"/><circle cx=\"14\" cy=\"50\" r=\"5\" class=\"f\"/><circle cx=\"32\" cy=\"14\" r=\"5\" class=\"f\"/><circle cx=\"32\" cy=\"32\" r=\"5\" class=\"s\"/><circle cx=\"32\" cy=\"50\" r=\"5\" class=\"f\"/><circle cx=\"50\" cy=\"14\" r=\"5\" class=\"f\"/><circle cx=\"50\" cy=\"32\" r=\"5\" class=\"f\"/><circle cx=\"50\" cy=\"50\" r=\"5\" class=\"s\"/><path d=\"M14 14l36 36\"/>",
+"simplify": "<path d=\"M8 12h48L38 34v18l-12-6V34z\" class=\"f\"/><circle cx=\"32\" cy=\"58\" r=\"3\" class=\"s\"/><path d=\"M18 20h28\"/>",
+"decide": "<path d=\"M32 56V34L14 18M32 34l18-16\"/><path d=\"M12 28V16h12M40 16h12v12\"/><circle cx=\"32\" cy=\"56\" r=\"5\" class=\"s\"/><circle cx=\"32\" cy=\"12\" r=\"3\" class=\"f\"/>",
+"learn": "<path d=\"M32 56V30\"/><path d=\"M32 36C18 36 12 28 12 18c14 0 20 6 20 18z\" class=\"f\"/><path d=\"M32 30c0-12 8-20 20-20 0 12-6 20-20 20z\" class=\"s\"/><path d=\"M18 56h28\"/>",
+"future": "<path d=\"M10 34l34-20 8 14-34 18z\" class=\"f\"/><path d=\"M44 14l6-3 8 14-6 3\"/><path d=\"M28 42L20 58M30 41l10 17\"/><circle cx=\"10\" cy=\"12\" r=\"2\" class=\"s\"/><circle cx=\"22\" cy=\"18\" r=\"2\" class=\"s\"/>",
+"detail": "<circle cx=\"27\" cy=\"27\" r=\"18\" class=\"f\"/><path d=\"M40 40l16 16\"/><circle cx=\"31\" cy=\"23\" r=\"4\" class=\"s\"/>",
+"start": "<path d=\"M14 8h26l10 10v38H14z\" class=\"f\"/><path d=\"M40 8v10h10\"/><path d=\"M24 44l2-8 14-14 6 6-14 14z\" class=\"s\"/>",
+"ideas": "<path d=\"M22 34a14 14 0 1 1 20 0c-4 4-4 6-4 10H26c0-4 0-6-4-10z\" class=\"f\"/><path d=\"M26 50h12M29 56h6M32 4v4M10 12l4 4M54 12l-4 4M6 30h6M52 30h6\"/>",
+"taste": "<path d=\"M32 8C18 8 8 18 8 32s10 24 22 24c8 0 4-10 10-12s16 2 16-12C56 18 46 8 32 8z\" class=\"f\"/><circle cx=\"20\" cy=\"28\" r=\"4\" class=\"s\"/><circle cx=\"32\" cy=\"20\" r=\"4\" class=\"s\"/><circle cx=\"44\" cy=\"26\" r=\"4\"/><circle cx=\"22\" cy=\"42\" r=\"4\"/>",
+"story": "<path d=\"M32 18C24 10 14 10 6 14v36c8-4 18-4 26 4 8-8 18-8 26-4V14c-8-4-18-4-26 4z\" class=\"f\"/><path d=\"M32 18v36\"/><path d=\"M45 22l2 5 5 1-4 3 1 6-4-3-5 3 2-6-4-3 5-1z\" class=\"s\"/>",
+"write": "<path d=\"M12 52l4-14L44 10l10 10-28 28z\" class=\"f\"/><path d=\"M38 16l10 10M16 38l10 10\"/><path d=\"M28 56c8-6 14 4 28-4\"/>",
+"ask": "<circle cx=\"32\" cy=\"32\" r=\"24\" class=\"f\"/><path d=\"M24 25a8 8 0 1 1 12 7c-3 2-4 3-4 8\"/><circle cx=\"32\" cy=\"49\" r=\"3\" class=\"s\"/>",
+"fix": "<path d=\"M40 8a14 14 0 0 0-12 20L10 46a6 6 0 0 0 8 8l18-18a14 14 0 0 0 20-17l-9 9-9-3-3-9 9-8z\" class=\"f\"/><circle cx=\"15\" cy=\"49\" r=\"2\" class=\"s\"/>",
+"finish": "<path d=\"M14 58V8\"/><path d=\"M14 10h38l-8 12 8 12H14z\" class=\"f\"/><rect x=\"14\" y=\"10\" width=\"10\" height=\"12\" rx=\"0\" class=\"s\"/><rect x=\"34\" y=\"10\" width=\"10\" height=\"12\" rx=\"0\" class=\"s\"/><rect x=\"24\" y=\"22\" width=\"10\" height=\"12\" rx=\"0\" class=\"s\"/>",
+"calm": "<circle cx=\"32\" cy=\"22\" r=\"10\" class=\"s\"/><path d=\"M6 40q6.5-6 13 0t13 0 13 0 13 0M14 50q6-5 12 0t12 0 12 0\"/>",
+"organize": "<rect x=\"8\" y=\"8\" width=\"20\" height=\"20\" rx=\"4\" class=\"s\"/><rect x=\"36\" y=\"8\" width=\"20\" height=\"20\" rx=\"4\" class=\"f\"/><rect x=\"8\" y=\"36\" width=\"20\" height=\"20\" rx=\"4\" class=\"f\"/><rect x=\"36\" y=\"36\" width=\"20\" height=\"20\" rx=\"4\" class=\"f\"/>",
+"honest": "<path d=\"M8 12h48v32H30L18 54V44H8z\" class=\"f\"/><path d=\"M32 37l-9-8c-4-5 3-12 9-5 6-7 13 0 9 5z\" class=\"s\"/>",
+"hype": "<path d=\"M10 26h10l26-14v40L20 38H10z\" class=\"f\"/><path d=\"M18 38l4 16h8l-4-14\"/><path d=\"M52 22l6-4M54 32h8M52 42l6 4\"/>",
+"persuade": "<path d=\"M8 42h48l-8 14H16z\" class=\"f\"/><path d=\"M32 42V8\"/><path d=\"M32 10l20 26H32z\" class=\"s\"/><path d=\"M28 16L14 36h14\"/>",
+"ship": "<path d=\"M32 6c12 8 14 22 8 36H24C18 28 20 14 32 6z\" class=\"f\"/><circle cx=\"32\" cy=\"22\" r=\"5\" class=\"s\"/><path d=\"M24 32l-10 14 11-3M40 32l10 14-11-3M28 48l4 10 4-10\"/>",
+"me": "<circle cx=\"32\" cy=\"22\" r=\"12\"/><path d=\"M10 56c0-14 10-20 22-20s22 6 22 20\"/>",
+"friends": "<circle cx=\"23\" cy=\"23\" r=\"10\"/><path d=\"M5 54c0-12 8-18 18-18s18 6 18 18\"/><circle cx=\"45\" cy=\"23\" r=\"8\"/><path d=\"M46 36c9 1 14 7 14 16\"/>",
+"map": "<path d=\"M8 14l16-6 16 6 16-6v42l-16 6-16-6-16 6zM24 8v42M40 14v42\"/>",
+"uphill": "<path d=\"M4 54L26 18l12 18 7-9 15 27z\"/><path d=\"M26 18V6h10l-3 4 3 4H26\"/>",
+"ok": "<path d=\"M6 44h52\"/><circle cx=\"30\" cy=\"14\" r=\"6\"/><path d=\"M30 22v12l-7 10M30 34l8 10M22 30l8-6 9 6\"/>",
+"breeze": "<path d=\"M54 8C30 8 16 22 16 44v4C40 48 54 34 54 8z\"/><path d=\"M8 58l32-34\"/>",
+"trophy": "<path d=\"M20 10h24v14a12 12 0 0 1-24 0z\" class=\"f\"/><path d=\"M20 14H10c0 10 4 14 12 14M44 14h10c0 10-4 14-12 14M32 36v12M22 54h20\"/>",
+"blind": "<path d=\"M6 32c14-22 38-22 52 0-14 22-38 22-52 0z\" class=\"f\"/><circle cx=\"32\" cy=\"32\" r=\"8\" class=\"s\"/><path d=\"M12 54L52 10\"/>",
+"quiet": "<path d=\"M44 40A20 20 0 0 1 24 8a22 22 0 1 0 30 32 20 20 0 0 1-10 0z\" class=\"f\"/>",
+"shrug": "<circle cx=\"32\" cy=\"32\" r=\"24\" class=\"f\"/><path d=\"M22 40h20M22 25h4M38 25h4\"/>",
+"star": "<path d=\"M32 8l7 15 17 2-12 12 3 17-15-8-15 8 3-17L8 25l17-2z\" class=\"f\"/>"
+};
+const FRIEND_LINK = 'https://claude.ai/artifact/M2pwEzQhX3EjipKrLhhRvV#friend';
+const MAX_PICK = 7;
+const app = document.getElementById('app');
+
+/* ---- tiny DOM helper: all text goes in as text, never as markup ---- */
+function h(tag, props, ...kids){
+  const el = document.createElement(tag);
+  for (const [k,v] of Object.entries(props||{})){
+    if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k in el && k !== 'list') el[k] = v;
+    else el.setAttribute(k, v);
+  }
+  el.append(...kids.flat().filter(x => x !== null && x !== undefined && x !== false));
+  return el;
+}
+const ls = {
+  get(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } },
+  set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }
+};
+const clip = s => String(s ?? '').trim().slice(0,300);
+const keyOf = text => 'c:' + clip(text).toLowerCase();
+const uid = () => Math.random().toString(36).slice(2,10);
+
+async function copy(text, btn, fallback){
+  try{ await navigator.clipboard.writeText(text); btn.textContent = 'Copied ✓'; }
+  catch(e){ fallback.hidden = false; fallback.value = text; fallback.focus(); fallback.select(); btn.textContent = 'Select and copy below'; }
+}
+
+/* ---- friend codes ---- */
+const encode = o => 'SP1.' + btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))) + '.END';
+function decode(text){
+  const m = text.match(/SP1\.([A-Za-z0-9+\/=\s>]+?)\.END/);
+  if (!m) return null;
+  try{
+    const bytes = Uint8Array.from(atob(m[1].replace(/[\s>]/g,'')), c => c.charCodeAt(0));
+    return clean(JSON.parse(new TextDecoder().decode(bytes)));
+  }catch(e){ return null; }
+}
+function clean(o){
+  if (!o || typeof o !== 'object' || !Array.isArray(o.picks)) return null;
+  const picks = o.picks.slice(0, MAX_PICK+1).map(p => ({
+    a: typeof p.a === 'string' && Object.hasOwn(NAMES, p.a) ? p.a : null, t: clip(p.t), why: clip(p.why)
+  })).filter(p => p.a || p.t);
+  const id = String(o.id||'').replace(/[^a-z0-9]/g,'').slice(0,16) || uid();
+  return {id, name: clip(o.name) || 'A friend', come: clip(o.come), picks};
+}
+
+/* ---- owner data: private to you in the artifact database, else in this browser ---- */
+let me = {ratings:{}, custom:[], at:0};
+let friends = [];
+let col = null, saveError = '', edited = false;
+async function connect(){
+  const local = ls.get('sp-owner');
+  if (local){ me = local.me || me; friends = local.friends || []; }
+  if (!window.claude?.use) return;
+  const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]);
+  const id = await user?.id();
+  if (!db || !id) return;
+  const c = db.collection('data/users/' + id);
+  const snap = await c.get();
+  const remote = Object.fromEntries(snap.docs.map(d => [d.id, d.data()]));
+  col = c;
+  // Whichever copy of your answers is newer wins; friends are merged.
+  // If you answered while this was still loading, keep both sets.
+  if (remote.me && edited){
+    me = {ratings:{...remote.me.ratings, ...me.ratings}, custom:[...new Set([...(remote.me.custom||[]), ...me.custom])],
+      claimed:[...new Set([...(remote.me.claimed||[]), ...(me.claimed||[])])], at:me.at};
+    await write('me', me);
+  }
+  else if (remote.me && (remote.me.at||0) >= me.at) me = JSON.parse(JSON.stringify(remote.me));
+  else if (me.at) await write('me', me);
+  const known = new Set();
+  const merged = [];
+  for (const [k,v] of Object.entries(remote)) if (k.startsWith('f-')){ const f = clean(v); if (f){ merged.push(f); known.add(f.id); } }
+  for (const f of friends) if (!known.has(f.id)){ merged.push(f); await write('f-'+f.id, f); }
+  friends = merged;
+  cache();
+}
+const cache = () => ls.set('sp-owner', {me, friends});
+async function write(docId, value){
+  if (!col) return;
+  try{
+    if (value === null) await col.doc(docId).delete();
+    else await col.doc(docId).set(value);
+    saveError = '';
+  }catch(e){ saveError = 'Couldn’t sync that change. It is still saved in this browser.'; }
+}
+let queue = Promise.resolve();
+const save = (docId, value) => { cache(); queue = queue.then(() => write(docId, value)); };
+const saveMe = () => { edited = true; me.at = Date.now(); save('me', me); };
+
+/* ---- the map ---- */
+function buildMap(){
+  const items = new Map();
+  const item = (key, name) => items.get(key) || items.set(key, {key, name, seen:[], claimed:false, shrugged:false}).get(key);
+  for (const [k,r] of Object.entries(me.ratings)){
+    if (!NAMES[k]) continue;
+    if (r === 'claim') item(k, NAMES[k]).claimed = true;
+    if (r === 'shrug') item(k, NAMES[k]).shrugged = true;
+  }
+  for (const c of me.custom) item(keyOf(c), c).claimed = true;
+  for (const f of friends) for (const p of f.picks){
+    const it = p.a ? item(p.a, NAMES[p.a]) : item(keyOf(p.t), p.t);
+    if (!it.seen.some(s => s.id === f.id)) it.seen.push({id:f.id, name:f.name, why:p.why});
+  }
+  for (const k of me.claimed || []) if (items.has(k)) items.get(k).claimed = true;
+  return [...items.values()].sort((a,b) => b.seen.length - a.seen.length || a.name.localeCompare(b.name));
+}
+const ZONES = [
+  ['--z1','trophy','Superpowers',true,true, i => i.claimed && i.seen.length],
+  ['--z2','blind','Blindspots',false,true, i => !i.claimed && i.seen.length],
+  ['--z3','quiet','Quiet powers',true,false, i => i.claimed && !i.seen.length],
+  ['--z4','shrug','Shrugged off',false,false, i => !i.claimed && i.shrugged && !i.seen.length]
+];
+
+/* ---- drawings ---- */
+function art(key, size){
+  const s = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  for (const [k,v] of Object.entries({viewBox:'0 0 64 64', width:size, height:size, class:'art', 'aria-hidden':'true'})) s.setAttribute(k,v);
+  s.innerHTML = ART[key] || ART.star;
+  return s;
+}
+function svg(path, size, filled){
+  const NS = 'http://www.w3.org/2000/svg';
+  const s = document.createElementNS(NS,'svg'), p = document.createElementNS(NS,'path');
+  for (const [k,v] of Object.entries({viewBox:'0 0 24 24', width:size, height:size, fill:filled?'currentColor':'none', stroke:filled?'none':'currentColor', 'stroke-width':2, 'stroke-linecap':'round', 'stroke-linejoin':'round', 'aria-hidden':'true'})) s.setAttribute(k,v);
+  p.setAttribute('d', path); s.append(p);
+  return s;
+}
+const PERSON = 'M12 2a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zM4 22c0-5 3.5-9 8-9s8 4 8 9z';
+function crowd(onlyMe){
+  return h('span', {className:'people', 'aria-hidden':'true'}, [0,1,2,3,4].map(n => {
+    const s = svg(PERSON, 18, true);
+    if (!onlyMe || n === 2) s.classList.add('lit');
+    if (onlyMe && n === 2) s.classList.add('star');
+    return s;
+  }));
+}
+const tint = (el, v) => { el.style.setProperty('--c', `var(${v})`); return el; };
+const option = (tone, onclick, ...kids) => h('button', {onclick}, kids);
+
+/* ---- owner screens ---- */
+let tab = 'check', step = 0, removing = null, pending = false;
+const openItems = new Set();
+function go(t){ tab = t; removing = null; render(); window.scrollTo(0,0); }
+function render(){
+  if (location.hash === '#friend') return renderFriend();
+  const nav = h('nav', {'aria-label':'Steps'}, [['check','me','Me'],['friends','friends','Friends'],['map','map','My map']]
+    .map(([t,icon,label]) => h('button', {'aria-current': String(tab===t), onclick:()=>go(t)},
+      h('span', {className:'dot'}, art(icon,26), t==='friends' && friends.length ? h('span',{className:'badge'}, friends.length) : ''), label)));
+  app.replaceChildren(
+    h('h1', {}, 'Superpower Map'), nav,
+    saveError ? h('p', {role:'alert', className:'center'}, saveError) : '',
+    ...({check:viewCheck, friends:viewFriends, map:viewMap}[tab]())
+  );
+}
+
+function answer(value){
+  me.ratings[ABILITIES[step][0]] = value; saveMe();
+  step++; pending = false; render();
+}
+function viewCheck(){
+  const out = [];
+  if (step < ABILITIES.length){
+    const [key, name, type] = ABILITIES[step];
+    const types = h('div', {className:'types'}, Object.entries(TYPES).map(([t,[label,path]]) => {
+      const mine = ABILITIES.map((a,n)=>[a,n]).filter(([a]) => a[2]===t);
+      const fill = h('b'); fill.style.width = (mine.filter(([,n]) => n < step).length / mine.length * 100) + '%';
+      return tint(h('div', {className:'type' + (t===type?' on':'')}, svg(path,22), label, h('i', {}, fill)), '--'+t);
+    }));
+    out.push(types, tint(h('div', {className:'ask'},
+      h('span', {className:'tag'}, svg(TYPES[type][1],16), TYPES[type][0]),
+      h('div', {className:'hero'}, art(key,108)),
+      h('h3', {}, name),
+      pending
+        ? [h('p', {}, h('strong', {}, 'Breeze! Could most people do it that easily?')), h('div', {className:'answers two'},
+            option('--ink', ()=>answer('claim'), crowd(true), h('strong', {}, 'Not really'), h('small', {}, 'I stand out here. It’s my thing')),
+            option('--ink', ()=>answer('shrug'), crowd(false), h('strong', {}, 'Sure they could'), h('small', {}, 'Doesn’t feel special to me')))]
+        : h('div', {className:'answers'},
+            option('--ink', ()=>answer('hard'), art('uphill',44), h('strong', {}, 'Uphill battle'), h('small', {}, 'It drains me')),
+            option('--ink', ()=>answer('ok'), art('ok',44), h('strong', {}, 'I get by'), h('small', {}, 'With some effort')),
+            option('--ink', ()=>{ pending = true; render(); }, art('breeze',44), h('strong', {}, 'Total breeze'), h('small', {}, 'Barely have to try')))
+    ), '--'+type),
+    h('div', {className:'center'},
+      h('button', {className:'link', disabled: step===0 && !pending, onclick:()=>{ if (pending) pending=false; else step--; render(); }}, '← Back'),
+      h('button', {className:'link', onclick:()=>{ step++; pending=false; render(); }}, 'Skip →')));
+  } else {
+    out.push(tint(h('div', {className:'ask'}, h('div', {className:'hero'}, art('trophy',100)), h('h3', {}, 'Your side is done'),
+      h('button', {className:'primary big', onclick:()=>go('friends')}, 'Ask my friends'),
+      h('p', {}, h('button', {className:'link', onclick:()=>{ step=0; render(); }}, '↺ Go again'))), '--accent'));
+  }
+  const input = h('input', {id:'own', maxLength:80, placeholder:'Parking in impossible spots…', 'aria-label':'Add your own easy thing'});
+  out.push(h('h2', {}, 'Your own easy thing'),
+    h('form', {onsubmit:e=>{ e.preventDefault(); const v = clip(input.value); if (!v) return;
+        if (!me.custom.some(c => keyOf(c)===keyOf(v))) me.custom.push(v); saveMe(); render(); }}, input),
+    h('div', {className:'chips'}, me.custom.map(c => h('button', {title:'Remove', onclick:()=>{ me.custom = me.custom.filter(x=>x!==c); saveMe(); render(); }}, c+' ✕'))));
+  return out;
+}
+
+function viewFriends(){
+  // Hosted on an ordinary web address, the invite points there. Inside Claude it uses the fixed link.
+  const link = !window.claude?.use && location.protocol === 'https:' ? location.href.split('#')[0] + '#friend' : FRIEND_LINK;
+  const message = `I’m mapping my superpowers, including the ones I can’t see. What seems weirdly easy for me? It takes 2 minutes. Pick a few, then send me back the text it gives you.${link ? '\n' + link : ''}`;
+  const fb = h('textarea', {hidden:true, readOnly:true, 'aria-label':'Invite message'});
+  const box = h('textarea', {id:'reply', placeholder:'Paste their whole message here', 'aria-label':'Your friend’s reply'});
+  const note = h('p', {role:'status', className:'small center'});
+  const slots = Array.from({length: Math.max(5, friends.length)}, (_,n) => {
+    const f = friends[n];
+    return h('div', {className:'slot' + (f?' full':'')}, h('div', {'aria-hidden':'true'}, f ? [...f.name][0].toUpperCase() : '?'), f ? f.name : '');
+  });
+  return [
+    h('div', {className:'slots'}, slots),
+    h('div', {className:'center'}, h('button', {className:'primary big', onclick:e=>copy(message, e.currentTarget, fb)}, 'Copy invite')), fb,
+    h('details', {className:'peek'}, h('summary', {}, 'See the message'), h('p', {className:'small'}, message)),
+    h('h2', {}, 'Got a reply?'), box,
+    h('p', {className:'center'}, h('button', {onclick:()=>{
+      const f = decode(box.value);
+      if (!f || !f.picks.length){ note.textContent = 'No answers found. Paste the full message, from SP1. to .END'; return; }
+      friends = friends.filter(x => x.id !== f.id).concat(f); save('f-'+f.id, f); go('map');
+    }}, 'Add to my map')), note,
+    h('div', {className:'chips'}, friends.map(f => h('button', {onclick:()=>{
+        if (removing !== f.id){ removing = f.id; return render(); }
+        friends = friends.filter(x => x.id !== f.id); removing = null; save('f-'+f.id, null); render();
+      }}, removing === f.id ? `Tap again to remove ${f.name}` : `${f.name} ✕`)))
+  ];
+}
+
+function viewMap(){
+  const items = buildMap();
+  const zones = ZONES.map(([color,icon,title,you,them,test]) => {
+    const list = items.filter(test);
+    return tint(h('section', {className:'zone'},
+      h('div', {className:'icon'}, art(icon,40)), h('h3', {}, title),
+      h('div', {className:'who'},
+        h('span', {className: you?'':'no'}, you ? 'You ✓' : 'You ✗'),
+        h('span', {className: them?'':'no'}, them ? 'Friends ✓' : 'Friends ✗')),
+      h('div', {className:'pills'}, list.length ? list.map(i => {
+        const d = h('details', {open: openItems.has(i.key)},
+          h('summary', {}, art(i.key,20), i.name, i.seen.length ? h('b', {'aria-label':`${i.seen.length} friends`}, '●'.repeat(Math.min(i.seen.length,5))) : ''),
+          i.seen.map(s => h('blockquote', {}, s.why ? `“${s.why}” ` : '', h('span', {className:'soft small'}, '— '+s.name))),
+          i.claimed ? h('p', {className:'small soft'}, 'You claimed this one.') : h('p', {}, h('button', {onclick:()=>{ me.claimed = [...(me.claimed||[]), i.key]; saveMe(); render(); }}, 'Claim it')));
+        d.addEventListener('toggle', () => d.open ? openItems.add(i.key) : openItems.delete(i.key));
+        return d;
+      }) : h('span', {className:'soft small'}, 'Nothing yet'))), color);
+  });
+  const come = friends.filter(f => f.come);
+  return [h('div', {className:'grid'}, zones),
+    come.length ? h('h2', {}, 'They come to you for') : '',
+    ...come.map(f => h('blockquote', {}, f.come+' ', h('span', {className:'soft small'}, '— '+f.name)))];
+}
+
+/* ---- friend screen: nothing is sent anywhere, it produces text to send back ---- */
+let draft = Object.assign({id:uid(), name:'', come:'', other:'', otherWhy:'', picks:{}}, ls.get('sp-friend') || {});
+const keep = () => ls.set('sp-friend', draft);
+function field(key, label, placeholder, area){
+  return [h('label', {htmlFor:key}, label), h(area?'textarea':'input', {id:key, maxLength:300, placeholder, value:draft[key], oninput:e=>{ draft[key]=e.target.value; keep(); }})];
+}
+function renderFriend(){
+  const whys = h('div'), count = h('p', {className:'center', role:'status'}), out = h('div');
+  const tiles = [];
+  const groups = Object.entries(TYPES).map(([t,[label,path]]) => tint(h('div', {},
+    h('div', {className:'group'}, svg(path,20), label),
+    h('div', {className:'tiles'}, ABILITIES.filter(a => a[2]===t).map(([k,n]) => {
+      const b = h('button', {'data-k':k, onclick:()=>{
+        if (k in draft.picks) delete draft.picks[k];
+        else if (Object.keys(draft.picks).length < MAX_PICK) draft.picks[k] = '';
+        else { count.textContent = `That’s ${MAX_PICK}. Unpick one to swap.`; return; }
+        keep(); refresh();
+      }}, art(k,40), n);
+      tiles.push(b); return b;
+    }))), '--'+t));
+  function refresh(){
+    for (const b of tiles) b.setAttribute('aria-pressed', String(b.dataset.k in draft.picks));
+    const n = Object.keys(draft.picks).filter(k => NAMES[k]).length;
+    count.textContent = '●'.repeat(n) + '○'.repeat(Math.max(0, MAX_PICK-n));
+    count.setAttribute('aria-label', `${n} of ${MAX_PICK} picked`);
+    whys.replaceChildren(...Object.keys(draft.picks).filter(k => NAMES[k]).map(k => h('div', {},
+      h('label', {htmlFor:'why-'+k}, NAMES[k]),
+      h('input', {id:'why-'+k, maxLength:300, placeholder:'When did you see it? (optional)', value:draft.picks[k], oninput:e=>{ draft.picks[k]=e.target.value; keep(); }}))));
+  }
+  function finish(){
+    const picks = Object.entries(draft.picks).map(([a,why]) => ({a, why}));
+    if (clip(draft.other)) picks.push({t:draft.other, why:draft.otherWhy});
+    if (!picks.length){ out.replaceChildren(h('p', {role:'alert', className:'center'}, 'Pick at least one thing first.')); return; }
+    const text = 'Here’s what I see in you. Paste this whole message into your Superpower Map.\n\n' + encode({id:draft.id, name:draft.name, come:draft.come, picks});
+    const area = h('textarea', {readOnly:true, value:text, 'aria-label':'Your answers'});
+    out.replaceChildren(h('h2', {}, 'Now send it back'), area,
+      h('p', {className:'center'}, h('button', {className:'primary big', onclick:e=>copy(text, e.currentTarget, area)}, 'Copy my answers')));
+    out.scrollIntoView({behavior:'smooth'});
+  }
+  app.replaceChildren(
+    h('h1', {}, 'What’s your friend’s superpower?'),
+    h('p', {className:'center soft'}, `Tap up to ${MAX_PICK} things they make look easy.`),
+    count, ...groups, whys,
+    ...field('other','Something else?','Their oddly specific gift'),
+    ...field('otherWhy','When did you see it?','Optional'),
+    ...field('come','What do you go to them for?','“When I’m stuck on…”', true),
+    ...field('name','Your name','So they know who said it'),
+    h('p', {className:'center'}, h('button', {className:'primary big', onclick:finish}, 'Done ✓')), out,
+    h('p', {className:'center'}, h('button', {className:'link', onclick:()=>{ location.hash = ''; }}, 'Make my own map instead')));
+  refresh();
+}
+
+/* ---- start ---- */
+let started = false;
+async function start(){
+  if (started || location.hash === '#friend') return;
+  started = true;
+  const first = () => { while (step < ABILITIES.length && ABILITIES[step][0] in me.ratings) step++; };
+  app.replaceChildren(h('p', {className:'soft'}, 'Loading your map…'));
+  const timeout = new Promise(r => setTimeout(r, 8000));
+  const loading = connect().catch(() => { saveError = 'Couldn’t load your synced map. Showing what this browser has.'; });
+  await Promise.race([loading, timeout]);
+  first(); render();
+  loading.then(() => { if (tab === 'map') render(); });
+}
+window.addEventListener('hashchange', () => { if (location.hash === '#friend') renderFriend(); else if (started) render(); else start(); });
+if (location.hash === '#friend') renderFriend(); else start();
+</script>
+</body>
+</html>
